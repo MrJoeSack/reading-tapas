@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<!--
+    Reading Tapas - A lightweight reading list manager
+    Copyright (c) 2025 Joe Sack Consulting LLC
+    Licensed under the MIT License
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading Tapas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 42px;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 16px;
+        }
+
+        .add-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+            border-left: 5px solid #FF6B35;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #e0e6ed;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #4A90E2;
+        }
+
+        button {
+            padding: 14px 28px;
+            background: #4A90E2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #357abd;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-clear {
+            background: #95a5a6;
+            padding: 14px 20px;
+        }
+
+        .btn-clear:hover {
+            background: #7f8c8d;
+            box-shadow: 0 4px 12px rgba(149, 165, 166, 0.3);
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            flex: 1;
+            min-width: 150px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-card:nth-child(1) .stat-number { color: #FF6B35; }
+        .stat-card:nth-child(2) .stat-number { color: #4A90E2; }
+        .stat-card:nth-child(3) .stat-number { color: #7FB069; }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .reading-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .article-card {
+            background: white;
+            padding: 20px 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .article-card:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+            transform: translateX(4px);
+        }
+
+        .article-card.short { border-left-color: #7FB069; }
+        .article-card.medium { border-left-color: #4A90E2; }
+        .article-card.long { border-left-color: #FF6B35; }
+
+        .article-info {
+            flex: 1;
+            margin-right: 20px;
+        }
+
+        .article-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .article-title a {
+            color: #2c3e50;
+            text-decoration: none;
+        }
+
+        .article-title a:hover {
+            color: #4A90E2;
+        }
+
+        .article-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 13px;
+            color: #7f8c8d;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .length-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .length-badge.short {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .length-badge.medium {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .length-badge.long {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .article-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn-remove {
+            background: #e74c3c;
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        .btn-remove:hover {
+            background: #c0392b;
+        }
+
+        .loading {
+            text-align: center;
+            color: #7f8c8d;
+            font-style: italic;
+            padding: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #95a5a6;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .error-message {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+            padding: 12px 18px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .article-card {
+            animation: slideIn 0.3s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Reading Tapas</h1>
+            <p class="subtitle">Sorted by article length, shortest first</p>
+        </header>
+
+        <div class="add-section">
+            <div class="input-group">
+                <input
+                    type="text"
+                    id="urlInput"
+                    placeholder="Paste article URL here..."
+                    autocomplete="off"
+                />
+                <button class="btn-clear" onclick="clearInput()">Clear</button>
+                <button onclick="addArticle()">Add Article</button>
+            </div>
+            <div id="errorMessage"></div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalArticles">0</div>
+                <div class="stat-label">Total Articles</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalWords">0</div>
+                <div class="stat-label">Total Words</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="avgWords">0</div>
+                <div class="stat-label">Avg Words</div>
+            </div>
+        </div>
+
+        <div class="reading-list" id="readingList">
+            <div class="empty-state">
+                <div class="empty-state-icon">📖</div>
+                <p>Your reading list is empty. Add some articles to get started!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CORS_PROXY = 'https://api.allorigins.win/raw?url=';
+
+        let articles = [];
+
+        // Initialize with starter links
+        const STARTER_LINKS = [
+            'https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-functions-transact-sql?view=sql-server-ver17',
+            'https://learn.microsoft.com/en-us/sql/sql-server/ai/vectors?view=sql-server-ver17#vector-search',
+            'https://learn.microsoft.com/en-us/sql/relational-databases/system-catalog-views/sys-vector-indexes-transact-sql?view=sql-server-ver17',
+            'https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-database-scoped-configuration-transact-sql?view=sql-server-ver17#preview-features',
+            'https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-distance-transact-sql?view=sql-server-ver17',
+            'https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-norm-transact-sql?view=sql-server-ver17',
+            'https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-normalize-transact-sql?view=sql-server-ver17',
+            'https://learn.microsoft.com/en-us/sql/t-sql/functions/vectorproperty-transact-sql?view=sql-server-ver17',
+            'https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-external-model-transact-sql?view=sql-server-ver17',
+            'https://learn.microsoft.com/en-us/sql/t-sql/statements/drop-external-model-transact-sql?view=sql-server-ver17',
+            'https://learn.microsoft.com/en-us/sql/t-sql/functions/ai-generate-chunks-transact-sql?view=sql-server-ver17',
+            'https://learn.microsoft.com/en-us/sql/t-sql/functions/ai-generate-embeddings-transact-sql?view=sql-server-ver17',
+            'https://learn.microsoft.com/en-us/sql/sql-server/ai/vectors?view=sql-server-ver17#approximate-vector-index-and-vector-search-approximate-nearest-neighbors',
+            'https://learn.microsoft.com/en-us/sql/t-sql/data-types/vector-data-type-half-precision-float?view=sql-server-ver17'
+        ];
+
+        // Load articles from localStorage
+        function loadArticles() {
+            const saved = localStorage.getItem('readingList');
+            if (saved) {
+                articles = JSON.parse(saved);
+            } else {
+                // First time loading, add starter links
+                initializeWithStarters();
+            }
+            renderArticles();
+        }
+
+        // Initialize with starter links
+        async function initializeWithStarters() {
+            const uniqueLinks = [...new Set(STARTER_LINKS)];
+            for (const url of uniqueLinks) {
+                await fetchAndAddArticle(url, false);
+            }
+            saveArticles();
+            renderArticles();
+        }
+
+        // Save articles to localStorage
+        function saveArticles() {
+            localStorage.setItem('readingList', JSON.stringify(articles));
+        }
+
+        // Fetch article metadata
+        async function fetchArticleMetadata(url) {
+            try {
+                // Try direct fetch first
+                let html;
+                try {
+                    const response = await fetch(url);
+                    html = await response.text();
+                } catch (e) {
+                    // If CORS blocked, try proxy
+                    const response = await fetch(CORS_PROXY + encodeURIComponent(url));
+                    html = await response.text();
+                }
+
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+
+                // Extract title
+                let title = doc.querySelector('title')?.textContent ||
+                           doc.querySelector('h1')?.textContent ||
+                           url;
+
+                // Clean up Microsoft Learn titles
+                title = title.replace(' - SQL Server | Microsoft Learn', '')
+                            .replace(' - Transact-SQL - SQL Server | Microsoft Learn', '')
+                            .replace(' - SQL Server', '')
+                            .replace(' | Microsoft Learn', '')
+                            .trim();
+
+                // Estimate word count from main content
+                const mainContent = doc.querySelector('main') ||
+                                  doc.querySelector('article') ||
+                                  doc.querySelector('.content') ||
+                                  doc.body;
+
+                const text = mainContent?.textContent || '';
+                const wordCount = text.trim().split(/\s+/).filter(w => w.length > 0).length;
+
+                return {
+                    title,
+                    wordCount: Math.max(wordCount, 100) // Minimum estimate
+                };
+            } catch (error) {
+                console.error('Error fetching metadata:', error);
+                // Fallback: extract title from URL
+                const urlParts = url.split('/');
+                const lastPart = urlParts[urlParts.length - 1].split('?')[0];
+                const title = lastPart.replace(/-/g, ' ').replace('.html', '');
+
+                return {
+                    title: title.charAt(0).toUpperCase() + title.slice(1),
+                    wordCount: 500 // Default estimate
+                };
+            }
+        }
+
+        // Add article
+        async function fetchAndAddArticle(url, render = true) {
+            // Check for duplicates
+            if (articles.some(a => a.url === url)) {
+                return;
+            }
+
+            // Add placeholder
+            const placeholder = {
+                url,
+                title: 'Fetching title...',
+                wordCount: 0,
+                loading: true
+            };
+            articles.push(placeholder);
+
+            if (render) renderArticles();
+
+            // Fetch metadata
+            const metadata = await fetchArticleMetadata(url);
+
+            // Update article
+            const index = articles.findIndex(a => a.url === url);
+            articles[index] = {
+                url,
+                ...metadata,
+                loading: false,
+                addedDate: new Date().toISOString()
+            };
+
+            saveArticles();
+            if (render) renderArticles();
+        }
+
+        // Clear input and error message
+        function clearInput() {
+            document.getElementById('urlInput').value = '';
+            document.getElementById('errorMessage').innerHTML = '';
+            document.getElementById('urlInput').focus();
+        }
+
+        // Add article from input
+        async function addArticle() {
+            const input = document.getElementById('urlInput');
+            const errorDiv = document.getElementById('errorMessage');
+            const url = input.value.trim();
+
+            errorDiv.innerHTML = '';
+
+            if (!url) {
+                errorDiv.innerHTML = '<div class="error-message">Please enter a URL</div>';
+                return;
+            }
+
+            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                errorDiv.innerHTML = '<div class="error-message">Please enter a valid URL starting with http:// or https://</div>';
+                return;
+            }
+
+            if (articles.some(a => a.url === url)) {
+                errorDiv.innerHTML = '<div class="error-message">This article is already in your reading list</div>';
+                return;
+            }
+
+            input.value = '';
+            await fetchAndAddArticle(url);
+        }
+
+        // Remove article
+        function removeArticle(url) {
+            articles = articles.filter(a => a.url !== url);
+            saveArticles();
+            renderArticles();
+        }
+
+        // Get length category
+        function getLengthCategory(wordCount) {
+            if (wordCount < 1000) return 'short';
+            if (wordCount < 3000) return 'medium';
+            return 'long';
+        }
+
+        // Get length label
+        function getLengthLabel(wordCount) {
+            if (wordCount < 1000) return 'Quick Read';
+            if (wordCount < 3000) return 'Medium';
+            return 'Long Read';
+        }
+
+        // Format number with commas
+        function formatNumber(num) {
+            return num.toLocaleString();
+        }
+
+        // Render articles
+        function renderArticles() {
+            const container = document.getElementById('readingList');
+
+            // Sort by word count (shortest first)
+            const sortedArticles = [...articles].sort((a, b) => a.wordCount - b.wordCount);
+
+            // Update stats
+            document.getElementById('totalArticles').textContent = articles.length;
+            const totalWords = articles.reduce((sum, a) => sum + a.wordCount, 0);
+            document.getElementById('totalWords').textContent = formatNumber(totalWords);
+            document.getElementById('avgWords').textContent = articles.length > 0
+                ? formatNumber(Math.round(totalWords / articles.length))
+                : '0';
+
+            if (sortedArticles.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📖</div>
+                        <p>Your reading list is empty. Add some articles to get started!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = sortedArticles.map(article => {
+                const category = getLengthCategory(article.wordCount);
+                const label = getLengthLabel(article.wordCount);
+
+                return `
+                    <div class="article-card ${category}">
+                        <div class="article-info">
+                            <div class="article-title">
+                                <a href="${article.url}" target="_blank">${article.title}</a>
+                            </div>
+                            <div class="article-meta">
+                                <span class="meta-item">
+                                    <span class="length-badge ${category}">${label}</span>
+                                </span>
+                                <span class="meta-item">
+                                    📊 ${formatNumber(article.wordCount)} words
+                                </span>
+                                ${article.loading ? '<span class="loading">Loading...</span>' : ''}
+                            </div>
+                        </div>
+                        <div class="article-actions">
+                            <button class="btn-remove" onclick="removeArticle('${article.url}')">Remove</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Allow Enter key to add article
+        document.getElementById('urlInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addArticle();
+            }
+        });
+
+        // Load articles on page load
+        loadArticles();
+    </script>
+</body>
+</html>
