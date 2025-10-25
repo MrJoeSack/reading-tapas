@@ -35,6 +35,16 @@ Single HTML file that lives on your desktop. Double-click to launch in your brow
 
 The dashboard shows three helpful metrics: total articles in your list, total word count across all articles, and average article length. Use these to gauge your reading backlog at a glance.
 
+## Export & Import
+
+Your reading list saves automatically to browser localStorage. But localStorage is tied to the file path, so moving the HTML file creates a fresh list. Use export/import to migrate your data.
+
+**Export**: Click "Export Reading List" to download a JSON file with all your articles. The filename includes the current date (e.g., `reading-tapas-2025-10-25.json`).
+
+**Import**: Click "Import Reading List" and select a previously exported JSON file. The app validates the format and asks for confirmation before replacing your current list.
+
+**Use Cases**: Backup your list, move the app to cloud storage (Dropbox, OneDrive), sync between computers, or share your reading list with others.
+
 ## Keyboard Shortcuts
 
 - **Enter** in the URL input: Add article
